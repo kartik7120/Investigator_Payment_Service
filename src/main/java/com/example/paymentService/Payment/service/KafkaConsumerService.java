@@ -1,33 +1,13 @@
 package com.example.paymentService.Payment.service;
 
-import com.dodopayments.api.models.products.Product;
 import com.example.paymentService.Models.OutboxEvent;
-import com.example.paymentService.Models.PaymentItems;
-import com.example.paymentService.Models.Payments;
-import com.example.paymentService.Models.WebhookEvent;
-import com.example.paymentService.Payment.DTO.DodoWebhookDTO;
 import com.example.paymentService.Payment.DTO.PaymentEvent;
-import com.example.paymentService.Payment.DTO.PaymentFailedWebhookDTO;
-import com.example.paymentService.Payment.KafkaTopics;
-import com.example.paymentService.PaymentStatus;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.kafka.clients.consumer.ConsumerRecord;
-import org.apache.kafka.clients.consumer.ConsumerRecords;
-import org.apache.kafka.clients.consumer.KafkaConsumer;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.support.Acknowledgment;
 import org.springframework.stereotype.Service;
-
-import java.math.BigDecimal;
-import java.time.Duration;
-import java.util.ArrayList;
-import java.util.List;
 
 @Service
 @Slf4j

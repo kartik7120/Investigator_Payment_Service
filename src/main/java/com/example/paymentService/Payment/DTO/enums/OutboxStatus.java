@@ -1,4 +1,4 @@
-package com.example.paymentService.Payment;
+package com.example.paymentService.Payment.DTO.enums;
 
 public enum OutboxStatus {
     PENDING,

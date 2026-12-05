@@ -1,7 +1,7 @@
 
 package com.example.paymentService.Models;
 
-import com.example.paymentService.PaymentStatus;
+import com.example.paymentService.Payment.DTO.enums.PaymentStatus;
 import jakarta.persistence.*;
 import lombok.*;
 

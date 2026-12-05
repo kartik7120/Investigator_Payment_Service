@@ -7,7 +7,7 @@ import com.example.paymentService.Payment.DTO.DodoWebhookDTO;
 import com.example.paymentService.Payment.DTO.PaymentEvent;
 import com.example.paymentService.Payment.DTO.PaymentFailedWebhookDTO;
 import com.example.paymentService.Payment.repository.ProcessedEventRepository;
-import com.example.paymentService.PaymentStatus;
+import com.example.paymentService.Payment.DTO.enums.PaymentStatus;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.transaction.Transactional;
@@ -15,7 +15,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;

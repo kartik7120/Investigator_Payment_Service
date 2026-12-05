@@ -2,10 +2,9 @@ package com.example.paymentService.Payment.service;
 
 
 import com.example.paymentService.Models.OutboxEvent;
-import com.example.paymentService.Payment.KafkaTopics;
-import com.example.paymentService.Payment.OutboxStatus;
+import com.example.paymentService.Payment.DTO.enums.KafkaTopics;
+import com.example.paymentService.Payment.DTO.enums.OutboxStatus;
 import com.example.paymentService.Payment.repository.OutboxEventRepository;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,10 +13,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 
 
 @Service

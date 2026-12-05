@@ -2,7 +2,7 @@ package com.example.paymentService.Payment.service;
 
 
 import com.example.paymentService.Models.OutboxEvent;
-import com.example.paymentService.Payment.OutboxStatus;
+import com.example.paymentService.Payment.DTO.enums.OutboxStatus;
 import com.example.paymentService.Payment.repository.OutboxEventRepository;
 import com.example.paymentService.Payment.repository.WebhookEventRepository;
 import jakarta.transaction.Transactional;

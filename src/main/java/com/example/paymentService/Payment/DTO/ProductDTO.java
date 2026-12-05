@@ -1,9 +1,12 @@
 package com.example.paymentService.Payment.DTO;
 
-public record ProductDTO (
-        int price,
+import com.example.paymentService.Payment.DTO.enums.ProductType;
+
+public record ProductDTO(
+//        int price,
         String productID,
         int quantity,
-        String name
+        ProductType produceType
+        //        String name
 ) {
 }

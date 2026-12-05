@@ -1,7 +1,7 @@
 package com.example.paymentService.Models;
 
 
-import com.example.paymentService.Payment.OutboxStatus;
+import com.example.paymentService.Payment.DTO.enums.OutboxStatus;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.proxy.HibernateProxy;

@@ -8,19 +8,19 @@ import com.dodopayments.api.models.payments.Payment;
 import com.dodopayments.api.models.webhooks.UnwrapWebhookEvent;
 import com.example.paymentService.Models.Payments;
 import com.example.paymentService.Payment.DTO.PaymentCheckOutRequest;
-import com.example.paymentService.Payment.KafkaTopics;
+import com.example.paymentService.Payment.DTO.enums.KafkaTopics;
 import com.example.paymentService.Payment.service.DodoClient;
 import com.example.paymentService.Payment.service.KafkaProducerService;
 import com.example.paymentService.Payment.service.PaymentService;
 import com.example.paymentService.Payment.service.WebhookService;
-import com.example.paymentService.PaymentStatus;
+import com.example.paymentService.Payment.DTO.enums.PaymentStatus;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.json.JsonMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import jakarta.transaction.Transactional;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.client.ServiceInstance;
 import org.springframework.http.HttpHeaders;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +28,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.web.client.RestClient;
 
 import java.net.URI;
 import java.util.HashMap;
@@ -56,6 +57,13 @@ public class PaymentController {
 
     @Autowired
     private WebhookService webhookService;
+
+    @Autowired
+    private RestClient restclient;
+
+    @Autowired
+    @Qualifier("demoServiceInstance")
+    private ServiceInstance serviceInstance;
 
     private final Logger logger = LoggerFactory.getLogger(PaymentController.class);
 
@@ -224,5 +232,16 @@ public class PaymentController {
         // Handle different webhook events using Kafka
 
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/test")
+    public String getHelloTesting() {
+
+        System.out.println("Service Instance = " + serviceInstance.getUri());
+
+        return restclient.get()
+                .uri(serviceInstance.getUri() + "/hello")
+                .retrieve()
+                .body(String.class);
     }
 }

@@ -2,7 +2,7 @@ package com.example.paymentService.Models;
 
 //https://chatgpt.com/c/6ae8ae55-d8d0-83ee-805d-e8e0312c4fa3
 
-import com.example.paymentService.PaymentStatus;
+import com.example.paymentService.Payment.DTO.enums.PaymentStatus;
 import jakarta.persistence.*;
 import lombok.*;
 

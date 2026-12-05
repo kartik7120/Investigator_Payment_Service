@@ -1,6 +1,6 @@
 package com.example.paymentService.Payment.service;
 
-import com.example.paymentService.Payment.KafkaTopics;
+import com.example.paymentService.Payment.DTO.enums.KafkaTopics;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.clients.producer.RecordMetadata;

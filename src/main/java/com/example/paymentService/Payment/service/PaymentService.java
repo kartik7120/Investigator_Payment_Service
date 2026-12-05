@@ -1,11 +1,10 @@
 package com.example.paymentService.Payment.service;
 
 import com.dodopayments.api.client.DodoPaymentsClient;
-import com.dodopayments.api.models.payments.Payment;
 import com.example.paymentService.Models.PaymentItems;
 import com.example.paymentService.Models.Payments;
 import com.example.paymentService.Payment.repository.PaymentsRepository;
-import com.example.paymentService.PaymentStatus;
+import com.example.paymentService.Payment.DTO.enums.PaymentStatus;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

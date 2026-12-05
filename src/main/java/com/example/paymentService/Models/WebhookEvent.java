@@ -1,7 +1,7 @@
 package com.example.paymentService.Models;
 
 
-import com.example.paymentService.Payment.WebhookStatus;
+import com.example.paymentService.Payment.DTO.enums.WebhookStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;

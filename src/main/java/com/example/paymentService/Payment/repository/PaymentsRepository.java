@@ -1,7 +1,7 @@
 package com.example.paymentService.Payment.repository;
 
 import com.example.paymentService.Models.Payments;
-import com.example.paymentService.PaymentStatus;
+import com.example.paymentService.Payment.DTO.enums.PaymentStatus;
 import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;

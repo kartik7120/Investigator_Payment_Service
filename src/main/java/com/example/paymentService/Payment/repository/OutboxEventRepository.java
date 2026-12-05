@@ -2,7 +2,7 @@ package com.example.paymentService.Payment.repository;
 
 
 import com.example.paymentService.Models.OutboxEvent;
-import com.example.paymentService.Payment.OutboxStatus;
+import com.example.paymentService.Payment.DTO.enums.OutboxStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
