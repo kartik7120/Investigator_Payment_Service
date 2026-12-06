@@ -4,5 +4,5 @@ public record PaymentSeatDTO(
         Long id,
         Integer price,
         String seatName
-) {
+) implements ApiResponse {
 }

@@ -6,5 +6,5 @@ public record PaymentSSRDTO(
         Long id,
         BigDecimal price,
         String ssrType
-) {
+) implements ApiResponse {
 }
