@@ -18,6 +18,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.transaction.Transactional;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.client.ServiceInstance;
@@ -26,8 +27,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.web.client.RestClient;
 
 import java.net.URI;
@@ -36,7 +35,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+@Slf4j
 @RestController
+@CrossOrigin("*")
 @RequestMapping("/api/v1/payments")
 public class PaymentController {
 
@@ -65,15 +66,16 @@ public class PaymentController {
     @Qualifier("demoServiceInstance")
     private ServiceInstance serviceInstance;
 
-    private final Logger logger = LoggerFactory.getLogger(PaymentController.class);
-
     @PostMapping("/generateIdempotentKey")
-    public ResponseEntity<String> generateIdempotentKey() {
+    public ResponseEntity<Map<String, String>> generateIdempotentKey() {
+
         String idempotencyKey = UUID.randomUUID().toString();
 
         paymentService.createPaymentWithIdempotentKey(idempotencyKey);
 
-        return ResponseEntity.ok(idempotencyKey);
+        return ResponseEntity.ok(
+                Map.of("idempotentKey", idempotencyKey)
+        );
     }
 
     @PostMapping("/getPaymentStatus")
@@ -88,10 +90,9 @@ public class PaymentController {
     public ResponseEntity<String> createPaymentCheckoutSession(@RequestBody PaymentCheckOutRequest paymentInitiateDTO, @RequestHeader("Idempotency-Key") String idempotencyKey) {
 
         try {
+            log.info("createPaymentCheckoutSession");
 
-            logger.info("createPaymentCheckoutSession");
-
-            logger.info("Request Body received: ", paymentInitiateDTO);
+            log.info("Request Body received: ", paymentInitiateDTO);
 
             Payments p = paymentService.getPaymentWithIdempotentKey(idempotencyKey);
 
@@ -118,13 +119,13 @@ public class PaymentController {
 
             CheckoutSessionResponse resp = dodoClient.createCheckout(paymentInitiateDTO.productCart(), paymentInitiateDTO.customer(), idempotencyKey);
 
-            logger.info("CheckoutSession Response: ", resp);
+            log.info("CheckoutSession Response: ", resp);
 
 //        Create payment model and create instances of payment attempt and payment attempt history
 
             URI url = URI.create(resp.checkoutUrl().get());
 
-            logger.info("CheckoutSession URL: {}", resp.checkoutUrl().orElseGet(() -> {
+            log.info("CheckoutSession URL: {}", resp.checkoutUrl().orElseGet(() -> {
                 return "";
             }));
 
@@ -151,10 +152,10 @@ public class PaymentController {
         String webhookID = headers.getFirst("webhook-id");
         String webhookTimeStamp = headers.getFirst("webhook-timestamp");
         String webHookSignature = headers.getFirst("webhook-signature");
-        logger.info("Webhook id: {}", webhookID);
-        logger.info("Webhook timestamp: {}", webhookTimeStamp);
-        logger.info("Webhook key: {}", dodoWebhookSecret);
-        logger.info("Webhook Body: {}", webhookBody);
+        log.info("Webhook id: {}", webhookID);
+        log.info("Webhook timestamp: {}", webhookTimeStamp);
+        log.info("Webhook key: {}", dodoWebhookSecret);
+        log.info("Webhook Body: {}", webhookBody);
 
 //        First verify the payload using the SDK helper functions
 
@@ -198,13 +199,13 @@ public class PaymentController {
                 );
 
                 if (!inserted) {
-                    logger.info("Duplicate webhook: {}", webhookID);
+                    log.info("Duplicate webhook: {}", webhookID);
                 }
 
-                logger.info("Payment succeeded");
+                log.info("Payment succeeded");
 
 //            Send the webhook object in thr producer
-                logger.info("Payment ID: {}", paymentId);
+                log.info("Payment ID: {}", paymentId);
 
 //                kafkaProducerService.Publish(event.toString(), KafkaTopics.PAYMENT_SUCCESS, paymentId);
             } else {
@@ -215,14 +216,14 @@ public class PaymentController {
                 );
 
                 if (!inserted) {
-                    logger.info("Duplicate webhook: {}", webhookID);
+                    log.info("Duplicate webhook: {}", webhookID);
                 }
 
 //                kafkaProducerService.Publish(event.toString(), KafkaTopics.PAYMENT_FAILED, paymentId);
-                logger.error("Payment not succeeded");
+                log.error("Payment not succeeded");
             }
         } catch (Exception e) {
-            logger.error("Webhook Payload Invalid");
+            log.error("Webhook Payload Invalid");
 
             throw new RuntimeException(e);
         }

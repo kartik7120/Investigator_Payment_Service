@@ -6,7 +6,10 @@ import org.springframework.cloud.client.ServiceInstance;
 import org.springframework.cloud.client.discovery.DiscoveryClient;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.web.client.RestClient;
+
+import java.util.List;
 
 @Configuration
 public class BackendClient {
@@ -20,9 +23,19 @@ public class BackendClient {
     }
 
     @Bean("demoServiceInstance")
+    @Lazy
     public ServiceInstance getBackendServiceInstance() {
 
-        return discoveryClient.getInstances("demo").get(0);
+        List<ServiceInstance> instances =
+                discoveryClient.getInstances("demo");
+
+        if (instances.isEmpty()) {
+            throw new IllegalStateException(
+                    "No instances of 'demo' service found in Eureka"
+            );
+        }
+
+        return instances.get(0);
     }
 
     @Bean

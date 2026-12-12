@@ -44,7 +44,7 @@ public class Payments {
     @Column(nullable = false)
     private PaymentStatus paymentStatus;
 
-    @Column(unique = true, nullable = false)
+    @Column(unique = true, nullable = true)
     private String sessionID;
 
     // API idempotency key

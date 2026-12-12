@@ -135,7 +135,6 @@ public class PaymentService {
         payment.setPaymentStatus(PaymentStatus.PENDING);
         payment.setIdempotencyKey(idempotencyKey);
         payment.setAmount(new BigDecimal(0));
-        payment.setSessionID("");
         paymentsRepository.save(payment);
     }
 }
