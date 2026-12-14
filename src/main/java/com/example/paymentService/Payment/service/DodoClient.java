@@ -18,8 +18,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.CrossOrigin;
 
 @Service
+@CrossOrigin("*")
 @ConfigurationProperties(prefix = "dodo")
 @Getter
 @Setter
@@ -44,6 +46,10 @@ public class DodoClient {
     @Transactional
     public CheckoutSessionResponse createCheckout(List<ProductDTO> items, CustomerDTO customer, String idempotencyKey) {
 
+        System.out.println("items : " + items);
+        System.out.println("customer : " + customer);
+        System.out.println("Idempotent key : " + idempotencyKey);
+
         Pair<List<Product>, List<Integer>> temp = productService.createProducts(items, idempotencyKey);
 
         List<Product> products = temp.getFirst();
@@ -56,11 +62,13 @@ public class DodoClient {
                         .build())
                 .toList();
 
-        NewCustomer ct = NewCustomer.builder().email(customer.email()).phoneNumber(customer.phoneNumber()).build();
+        System.out.println("customer phone number : " + customer.phoneNumber());
+
+        NewCustomer ct = NewCustomer.builder().email(customer.email()).phoneNumber("+91" + customer.phoneNumber()).build();
 
         CheckoutSessionRequest params = CheckoutSessionRequest.builder()
                 .productCart(productCart)
-                .returnUrl("https://yourdomain.com/return")
+                .returnUrl("http://localhost:5173/polling")
                 .customer(ct)
                 .build();
 

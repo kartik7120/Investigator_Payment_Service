@@ -13,7 +13,6 @@ import com.example.paymentService.Payment.repository.PaymentItemsRepository;
 import com.example.paymentService.Payment.repository.PaymentsRepository;
 import com.example.paymentService.Payment.DTO.enums.ProductType;
 import kotlin.Pair;
-import kotlin.Triple;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -56,35 +55,50 @@ public class ProductService {
 
 //            Retrieve price and also add the product type in the products class so we know from which table get price from
 
+            System.out.println("product type :" + product.productType());
+
             ApiResponse trip = this.getPrice(
-                    product.productID(), product.produceType(), product.productID()
+                    product.productID(), product.productType(), product.productID()
             );
 
-            int p = 0;
+            BigDecimal p = null;
             String productName = "";
+
+            System.out.println("Trip : " + trip);
 
             if (trip instanceof PaymentFlightDTO flight) {
                 // 'flight' is already cast to PaymentFlightDTO
 
-                p = flight.price().intValue();
-                productName = flight.name();
+                for (BasePriceDTO basePriceArr : flight.basePrice()) {
+
+                    if (basePriceArr.fareType() == product.fareType()) {
+
+                        p = basePriceArr.basePrice();
+
+                    }
+                }
+
+
+//                Take out the base price for the respective fare type
+
+                productName = flight.flightNumber();
 
             } else if (trip instanceof PaymentSSRDTO ssrdto) {
                 // 'ssrdto' is already cast to PaymentSSRDTO
 
-                p = ssrdto.price().intValue();
+                p = BigDecimal.valueOf(ssrdto.price().intValue());
                 productName = ssrdto.ssrType();
 
             } else if (trip instanceof PaymentSeatDTO seatDTO) {
                 // 'third' is already cast to YourThirdDTO
 
-                p = seatDTO.price();
+                p = BigDecimal.valueOf(seatDTO.price());
                 productName = seatDTO.seatName();
             }
 
             Price price = Price.ofOneTime(
                     Price.OneTimePrice.builder()
-                            .price(p)
+                            .price(p.intValue())
                             .currency(Currency.INR)
                             .build()
             );
@@ -106,12 +120,12 @@ public class ProductService {
 
             paymentItems.setProductId(product.productID());
             paymentItems.setQuantity(product.quantity());
-            paymentItems.setPrice(BigDecimal.valueOf(p));
+            paymentItems.setPrice(p);
             paymentItems.setProductName(productName);
             paymentItems.setPayment(pts);
 
             paymentItems.setTotalAmount(
-                    BigDecimal.valueOf(p)
+                    p
                             .multiply(BigDecimal.valueOf(product.quantity()))
             );
 
@@ -133,19 +147,36 @@ public class ProductService {
 
         switch (productType) {
             case FLIGHT -> {
-                String resp = restclient.get().uri(flightServerURL + stringBuilder.append("/flight/").append(flightID).toString()).retrieve().body(String.class);
 
+                System.out.println("flight Server URL : " + (flightServerURL + "/getFlight/" + flightID));
+
+                String resp = restclient.get()
+                        .uri(flightServerURL + "/getFlight/" + flightID)
+                        .retrieve()
+                        .body(String.class);
+
+                System.out.println("flight = " + resp);
                 return objectMapper.readValue(resp, PaymentFlightDTO.class);
             }
 
             case SSR -> {
+
+                System.out.println("SSR Server URL : " + (flightServerURL + stringBuilder.append("/flight/").append(flightID).append("/ssr/").append(productID).toString()));
+
                 String resp = restclient.get().uri(flightServerURL + stringBuilder.append("/flight/").append(flightID).append("/ssr/").append(productID).toString()).retrieve().body(String.class);
+
+                System.out.println("ssr = " + resp);
 
                 return objectMapper.readValue(resp, PaymentSSRDTO.class);
             }
 
             case SEAT -> {
+
+                System.out.println("SEAT URI : " + flightServerURL + stringBuilder.append("/flight/").append(flightID).append("/seat/").append(productID).toString());
+
                 String resp = restclient.get().uri(flightServerURL + stringBuilder.append("/flight/").append(flightID).append("/seat/").append(productID).toString()).retrieve().body(String.class);
+
+                System.out.println("seat = " + resp);
 
                 return objectMapper.readValue(resp, PaymentSeatDTO.class);
             }

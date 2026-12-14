@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 
 public record PaymentFlightDTO(
         Long id,
-        String name,
-        BigDecimal price
+        String flightNumber,
+        BasePriceDTO[] basePrice
 ) implements ApiResponse {
 }

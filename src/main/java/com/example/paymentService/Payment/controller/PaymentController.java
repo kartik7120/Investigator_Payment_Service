@@ -86,58 +86,122 @@ public class PaymentController {
         return ResponseEntity.ok(paymentStatus);
     }
 
+
     @PostMapping("/checkoutSessionRequest")
-    public ResponseEntity<String> createPaymentCheckoutSession(@RequestBody PaymentCheckOutRequest paymentInitiateDTO, @RequestHeader("Idempotency-Key") String idempotencyKey) {
+    public ResponseEntity<String> createPaymentCheckoutSession(
+            @RequestBody PaymentCheckOutRequest paymentInitiateDTO,
+            @RequestHeader("Idempotency-Key") String idempotencyKey
+    ) {
+
+        System.out.println("payment initiate DTO : " + paymentInitiateDTO);
+
+        if (idempotencyKey == null || idempotencyKey.isBlank()) {
+            return ResponseEntity.badRequest()
+                    .body("Invalid Idempotency-Key");
+        }
+
+        if (paymentInitiateDTO == null) {
+            return ResponseEntity.badRequest()
+                    .body("Payment request body is required");
+        }
 
         try {
-            log.info("createPaymentCheckoutSession");
+            log.info("Creating checkout session for idempotency key: {}", idempotencyKey);
 
-            log.info("Request Body received: ", paymentInitiateDTO);
+            // 1. Find the existing payment record
+            Payments payment = paymentService
+                    .getPaymentWithIdempotentKey(idempotencyKey);
 
-            Payments p = paymentService.getPaymentWithIdempotentKey(idempotencyKey);
-
-            if (idempotencyKey == null) {
-                return ResponseEntity.badRequest().body("Invalid Idempotency-Key");
+            if (payment == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body("Payment record not found for the provided Idempotency-Key");
             }
 
-            String dodoSessionID = String.valueOf(p.getSessionID());
+            // 2. Check whether a Dodo checkout session already exists
+            String dodoSessionID = payment.getSessionID();
 
-            if (p != null && !dodoSessionID.isEmpty()) {
+            if (dodoSessionID != null && !dodoSessionID.isBlank()) {
+                log.info("Existing Dodo checkout session found: {}", dodoSessionID);
 
-                CheckoutSessionStatus sessionStatus = dodoClient.getClient().checkoutSessions().retrieve(dodoSessionID);
+                try {
+                    CheckoutSessionStatus sessionStatus = dodoClient
+                            .getClient()
+                            .checkoutSessions()
+                            .retrieve(dodoSessionID);
 
-                if (sessionStatus.paymentStatus().get().toString().equals("processing")) {
-                    Payment payment = dodoClient.getClient().payments().retrieve(sessionStatus.paymentId().get());
+                    String paymentStatus = sessionStatus.paymentStatus()
+                            .map(Object::toString)
+                            .orElse("");
 
-                    if (payment == null) {
-                        return ResponseEntity.badRequest().body("Payment does not exists");
-                    } else {
-                        return ResponseEntity.status(HttpStatus.ACCEPTED).location(URI.create(payment.paymentLink().get())).build();
+                    log.info("Existing checkout session status: {}", paymentStatus);
+
+                    // 3. If payment is processing, return the existing payment link
+                    if ("processing".equalsIgnoreCase(paymentStatus)) {
+
+                        String dodoPaymentID = sessionStatus.paymentId()
+                                .orElse(null);
+
+                        if (dodoPaymentID == null || dodoPaymentID.isBlank()) {
+                            return ResponseEntity.status(HttpStatus.CONFLICT)
+                                    .body("Checkout session exists but payment ID is unavailable");
+                        }
+
+                        Payment existingPayment = dodoClient
+                                .getClient()
+                                .payments()
+                                .retrieve(dodoPaymentID);
+
+                        String paymentLink = existingPayment.paymentLink()
+                                .orElse(null);
+
+                        if (paymentLink != null && !paymentLink.isBlank()) {
+                            return ResponseEntity.status(HttpStatus.SEE_OTHER)
+                                    .location(URI.create(paymentLink))
+                                    .build();
+                        }
                     }
+
+                } catch (com.dodopayments.api.errors.NotFoundException ex) {
+                    // The stored session ID is invalid or unavailable in this environment.
+                    log.warn(
+                            "Stored Dodo checkout session {} was not found. Creating a new session.",
+                            dodoSessionID
+                    );
+
+                    // Do not silently create another session until you verify
+                    // why the stored ID cannot be retrieved.
+                    return ResponseEntity.status(HttpStatus.CONFLICT)
+                            .body("Stored checkout session could not be found. Please verify the session ID and Dodo environment.");
                 }
             }
 
-            CheckoutSessionResponse resp = dodoClient.createCheckout(paymentInitiateDTO.productCart(), paymentInitiateDTO.customer(), idempotencyKey);
+            // 4. Create a new checkout session
+            CheckoutSessionResponse response = dodoClient.createCheckout(
+                    paymentInitiateDTO.productCart(),
+                    paymentInitiateDTO.customer(),
+                    idempotencyKey
+            );
 
-            log.info("CheckoutSession Response: ", resp);
+            String checkoutUrl = response.checkoutUrl().orElse(null);
 
-//        Create payment model and create instances of payment attempt and payment attempt history
+            if (checkoutUrl == null || checkoutUrl.isBlank()) {
+                log.error("Dodo returned a checkout response without a checkout URL");
+                return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                        .body("Unable to obtain checkout URL from payment provider");
+            }
 
-            URI url = URI.create(resp.checkoutUrl().get());
+            log.info("Checkout session created successfully. Session ID: {}",
+                    response.sessionId());
 
-            log.info("CheckoutSession URL: {}", resp.checkoutUrl().orElseGet(() -> {
-                return "";
-            }));
+            // 5. Redirect the client to Dodo checkout
+            return ResponseEntity.ok()
+                    .body(response.checkoutUrl().orElse(""));
 
-//            Create a payment method with status Pending status
+        } catch (Exception ex) {
+            log.error("Error creating checkout session", ex);
 
-//            paymentService.createPendingPayment(resp.sessionId(), paymentInitiateDTO.customer().email(), idempotencyKey);
-
-            return ResponseEntity.status(HttpStatus.SEE_OTHER).location(url).build();
-
-        } catch (Exception e) {
-            throw e;
-//            return ResponseEntity.internalServerError().body(e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("An error occurred while creating the checkout session");
         }
     }
 
