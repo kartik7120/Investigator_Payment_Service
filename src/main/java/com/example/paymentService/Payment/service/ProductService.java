@@ -73,7 +73,7 @@ public class ProductService {
 
                     if (basePriceArr.fareType() == product.fareType()) {
 
-                        p = basePriceArr.basePrice();
+                        p = basePriceArr.basePrice().multiply(BigDecimal.valueOf(100));
 
                     }
                 }
@@ -86,13 +86,13 @@ public class ProductService {
             } else if (trip instanceof PaymentSSRDTO ssrdto) {
                 // 'ssrdto' is already cast to PaymentSSRDTO
 
-                p = BigDecimal.valueOf(ssrdto.price().intValue());
+                p = BigDecimal.valueOf(ssrdto.price().intValue()).multiply(BigDecimal.valueOf(100));
                 productName = ssrdto.ssrType();
 
             } else if (trip instanceof PaymentSeatDTO seatDTO) {
                 // 'third' is already cast to YourThirdDTO
 
-                p = BigDecimal.valueOf(seatDTO.price());
+                p = BigDecimal.valueOf(seatDTO.price()).multiply(BigDecimal.valueOf(100));
                 productName = seatDTO.seatName();
             }
 

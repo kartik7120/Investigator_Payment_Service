@@ -55,6 +55,8 @@ public class DodoClient {
         List<Product> products = temp.getFirst();
         List<Integer> paymentItems = temp.getSecond();
 
+        System.out.println("products " + products.toString());
+
         List<ProductItemReq> productCart = products.stream()
                 .map(product -> ProductItemReq.builder()
                         .productId(product._productId())
