@@ -8,6 +8,7 @@ import com.dodopayments.api.models.payments.Payment;
 import com.dodopayments.api.models.webhooks.UnwrapWebhookEvent;
 import com.example.paymentService.Models.Payments;
 import com.example.paymentService.Payment.DTO.PaymentCheckOutRequest;
+import com.example.paymentService.Payment.DTO.PaymentStatusRequest;
 import com.example.paymentService.Payment.DTO.enums.KafkaTopics;
 import com.example.paymentService.Payment.service.DodoClient;
 import com.example.paymentService.Payment.service.KafkaProducerService;
@@ -79,9 +80,9 @@ public class PaymentController {
     }
 
     @PostMapping("/getPaymentStatus")
-    public ResponseEntity<PaymentStatus> getPaymentStatus(@RequestBody String idempotentKey) {
+    public ResponseEntity<PaymentStatus> getPaymentStatus(@RequestBody PaymentStatusRequest request) {
 
-        PaymentStatus paymentStatus = paymentService.getPaymentStatus(idempotentKey);
+        PaymentStatus paymentStatus = paymentService.getPaymentStatus(request.idempotentKey());
 
         return ResponseEntity.ok(paymentStatus);
     }

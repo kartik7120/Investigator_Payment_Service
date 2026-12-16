@@ -109,7 +109,7 @@ public class PaymentService {
 
         payment.setSessionID(checkoutSessionId);
         payment.setPaymentItems(paymentItems);
-        payment.setAmount(totalAmount);
+        payment.setAmount(BigDecimal.valueOf(totalAmount.intValue() / 100));
 
         paymentsRepository.save(payment);
         payment.setPaymentItems(paymentItems);
@@ -123,9 +123,31 @@ public class PaymentService {
 
     }
 
-    public PaymentStatus getPaymentStatus(String idempotentKey) {
+    public PaymentStatus getPaymentStatus(String idempotencyKey) {
 
-        return paymentsRepository.findBySessionID(idempotentKey).getPaymentStatus();
+        System.out.println("========== PAYMENT DEBUG ==========");
+        System.out.println("Received key: [" + idempotencyKey + "]");
+        System.out.println("Key length: " +
+                (idempotencyKey == null ? "null" : idempotencyKey.length()));
+
+        Optional<Payments> payment =
+                paymentsRepository.findByIdempotencyKey(idempotencyKey);
+
+        System.out.println("Payment found: " + payment.isPresent());
+
+        if (payment.isEmpty()) {
+            throw new RuntimeException(
+                    "Payment not found for key: " + idempotencyKey
+            );
+        }
+
+        System.out.println("Payment DB ID: " + payment.get().getId());
+        System.out.println("Payment status: " +
+                payment.get().getPaymentStatus());
+
+        System.out.println("===================================");
+
+        return payment.get().getPaymentStatus();
     }
 
     public void createPaymentWithIdempotentKey(String idempotencyKey) {

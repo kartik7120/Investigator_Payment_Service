@@ -10,13 +10,22 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.Optional;
 
-public interface PaymentsRepository extends JpaRepository<Payments, Integer> {
+public interface PaymentsRepository
+        extends JpaRepository<Payments, Long> {
+
+    Optional<Payments> findByIdempotencyKey(String idempotencyKey);
 
     Payments findBySessionID(String sessionID);
-    Optional<Payments> findByIdempotencyKey(String idempotencyKey);
 
     @Modifying(clearAutomatically = true)
     @Transactional
-    @Query("UPDATE Payments p SET p.paymentStatus = :status WHERE p.sessionID = :sessionID")
-    void updatePaymentStatus(@Param("sessionID") String sessionID, @Param("status") PaymentStatus paymentStatus);
+    @Query("""
+        UPDATE Payments p
+        SET p.paymentStatus = :status
+        WHERE p.sessionID = :sessionID
+    """)
+    void updatePaymentStatus(
+            @Param("sessionID") String sessionID,
+            @Param("status") PaymentStatus status
+    );
 }
