@@ -1,7 +1,9 @@
 package com.example.paymentService.Payment.service;
 
 import com.example.paymentService.Models.OutboxEvent;
+import com.example.paymentService.Payment.DTO.BookingSuccessEvent;
 import com.example.paymentService.Payment.DTO.PaymentEvent;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,11 +32,6 @@ public class KafkaConsumerService {
 
     @Autowired
     private PaymentEventProcessor paymentEventProcessor;
-
-    @KafkaListener(
-            topics = "payment.succeeded",
-            groupId = "payment-service"
-    )
 
     @KafkaListener(
             topics = "payment.succeeded",
@@ -101,7 +98,7 @@ public class KafkaConsumerService {
             paymentEvent.setPayload(objectMapper.valueToTree(event.getPayload()));
 
             // Transaction completes before this method returns.
-            paymentEventProcessor.processPaymentSuccess(paymentEvent);
+            paymentEventProcessor.processPaymentFailed(paymentEvent);
 
             acknowledgment.acknowledge();
 

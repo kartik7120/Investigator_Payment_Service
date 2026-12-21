@@ -3,9 +3,7 @@ package com.example.paymentService.Payment.service;
 
 import com.dodopayments.api.models.products.Product;
 import com.example.paymentService.Models.PaymentItems;
-import com.example.paymentService.Payment.DTO.DodoWebhookDTO;
-import com.example.paymentService.Payment.DTO.PaymentEvent;
-import com.example.paymentService.Payment.DTO.PaymentFailedWebhookDTO;
+import com.example.paymentService.Payment.DTO.*;
 import com.example.paymentService.Payment.repository.ProcessedEventRepository;
 import com.example.paymentService.Payment.DTO.enums.PaymentStatus;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -29,11 +27,17 @@ public class PaymentEventProcessor {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private ConfirmBookingService confirmBookingService;
+
     private final Logger log = Logger.getLogger(PaymentEventProcessor.class.getName());
 
     private final PaymentItemsService paymentItemsService;
     private final PaymentAttemptsService paymentAttemptsService;
     private final PaymentService paymentService;
+
+    @Autowired
+    private KafkaProducerService kafkaProducerService;
 
     @Autowired
     private DodoClient dodoClient;
@@ -140,8 +144,10 @@ public class PaymentEventProcessor {
                 webhook.getData().getPaymentId()
         );
 
-    }
+//        Need to call the payment confirmed service in the AI backend endpoint
 
+//        Use Kafka here to publish events
+    }
 
     @Transactional
     public void processPaymentFailed(PaymentEvent event) {

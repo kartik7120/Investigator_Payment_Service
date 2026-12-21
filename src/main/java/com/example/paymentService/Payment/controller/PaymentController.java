@@ -18,6 +18,7 @@ import com.example.paymentService.Payment.DTO.enums.PaymentStatus;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.thoughtworks.xstream.mapper.Mapper;
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -87,6 +88,17 @@ public class PaymentController {
         return ResponseEntity.ok(paymentStatus);
     }
 
+    @GetMapping("/getPayment/{idempotentKey}")
+    public ResponseEntity<Payments> getPayment(@PathVariable String idempotentKey) {
+
+        Payments payment = paymentService.getPaymentByIdempotentKey(idempotentKey).orElse(null);
+
+        if (payment != null) {
+            return ResponseEntity.ok(payment);
+        }
+
+        return ResponseEntity.notFound().build();
+    }
 
     @PostMapping("/checkoutSessionRequest")
     public ResponseEntity<String> createPaymentCheckoutSession(
@@ -213,6 +225,8 @@ public class PaymentController {
 //        Webhooks have a 30-second timeout for both connection and read operations. Process webhooks asynchronously by returning a 200 status code immediately, then handle the event in the background.
 
 //        Verify the webhook signature
+
+        System.out.println("Webhook hit");
 
         String webhookID = headers.getFirst("webhook-id");
         String webhookTimeStamp = headers.getFirst("webhook-timestamp");

@@ -9,7 +9,8 @@ import java.util.Arrays;
 public enum KafkaTopics {
 
     PAYMENT_SUCCESS("payment.succeeded"),
-    PAYMENT_FAILED("payment.failed");
+    PAYMENT_FAILED("payment.failed"),
+    BOOKING_SUCCESS("booking.success");
 
     private final String kafkaTopicName;
 

@@ -159,4 +159,9 @@ public class PaymentService {
         payment.setAmount(new BigDecimal(0));
         paymentsRepository.save(payment);
     }
+
+    public Optional<Payments> getPaymentByIdempotentKey(String idempotentKey) {
+
+        return paymentsRepository.findByIdempotencyKey(idempotentKey);
+    }
 }
