@@ -4,12 +4,14 @@ package com.example.paymentService.Payment.service;
 import com.dodopayments.api.models.products.Product;
 import com.example.paymentService.Models.PaymentItems;
 import com.example.paymentService.Payment.DTO.*;
+import com.example.paymentService.Payment.DTO.enums.KafkaTopics;
 import com.example.paymentService.Payment.repository.ProcessedEventRepository;
 import com.example.paymentService.Payment.DTO.enums.PaymentStatus;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.apache.kafka.clients.producer.KafkaProducer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -126,7 +128,7 @@ public class PaymentEventProcessor {
         );
 
         // 6. Update payment status
-        paymentService.UpdatePaymentStatus(
+        Long paymentID = paymentService.UpdatePaymentStatus(
                 webhook.getData().getCheckoutSessionId(),
                 PaymentStatus.SUCCESS
         );
@@ -147,6 +149,18 @@ public class PaymentEventProcessor {
 //        Need to call the payment confirmed service in the AI backend endpoint
 
 //        Use Kafka here to publish events
+
+//        Post payment processing
+
+        String idempotentKey = paymentService.getPayment(webhook.getData().getCheckoutSessionId()).getIdempotencyKey();
+
+        BookingSuccessEvent bookingSuccessEvent = new BookingSuccessEvent(event.getEventId(), paymentID, idempotentKey);
+
+        kafkaProducerService.Publish(
+                bookingSuccessEvent.toString(),
+                KafkaTopics.BOOKING_SUCCESS,
+                event.getEventId().toString()
+        );
     }
 
     @Transactional

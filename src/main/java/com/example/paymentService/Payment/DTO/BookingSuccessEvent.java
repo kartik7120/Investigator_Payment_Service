@@ -1,6 +1,8 @@
 package com.example.paymentService.Payment.DTO;
 
-public record BookingSuccessEvent(String eventId,
-                                  String paymentId,
+import java.util.UUID;
+
+public record BookingSuccessEvent(UUID eventId,
+                                  Long paymentId,
                                   String idempotencyKey) {
 }

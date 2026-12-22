@@ -1,10 +1,14 @@
 package com.example.paymentService.Payment.service;
 
 import com.example.paymentService.Models.OutboxEvent;
+import com.example.paymentService.Models.Payments;
+import com.example.paymentService.Payment.DTO.BookingFailedDTO;
 import com.example.paymentService.Payment.DTO.BookingSuccessEvent;
 import com.example.paymentService.Payment.DTO.PaymentEvent;
+import com.example.paymentService.Payment.DTO.enums.PaymentStatus;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -32,6 +36,43 @@ public class KafkaConsumerService {
 
     @Autowired
     private PaymentEventProcessor paymentEventProcessor;
+
+    @Autowired
+    private DodoRefundService dodoRefundService;
+
+    @KafkaListener(
+            topics = "booking.failed",
+            groupId = "payment-service"
+    )
+    @Transactional
+    public void BookingFailed(
+            String message,
+            Acknowledgment acknowledgment
+    ) {
+
+        BookingFailedDTO bookingFailedDTO = null;
+
+        try {
+            bookingFailedDTO = objectMapper.readValue(message, BookingFailedDTO.class);
+        } catch (Exception e) {
+            log.error("failed to convert msg to bookingFailed");
+        }
+
+        Payments payments = paymentService.getPaymentByIdempotentKey(bookingFailedDTO.idempotentKey()).orElse(null);
+
+        if (payments != null) {
+
+            payments.setPaymentStatus(PaymentStatus.FAILED);
+
+//            Need to refund the payment using dodopayment api
+
+            dodoRefundService.initiateRefund(payments.getPaymentId());
+
+            paymentService.save(payments);
+
+            acknowledgment.acknowledge();
+        }
+    }
 
     @KafkaListener(
             topics = "payment.succeeded",

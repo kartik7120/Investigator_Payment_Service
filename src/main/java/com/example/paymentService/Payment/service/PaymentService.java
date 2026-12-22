@@ -81,7 +81,7 @@ public class PaymentService {
     }
 
     @Transactional
-    public void UpdatePaymentStatus(String sessionID, PaymentStatus paymentStatus) {
+    public Long UpdatePaymentStatus(String sessionID, PaymentStatus paymentStatus) {
 
         Payments payment = paymentsRepository.findBySessionID(sessionID);
 
@@ -90,6 +90,8 @@ public class PaymentService {
         System.out.println("Updating this payment object : " + payment);
 
         paymentsRepository.updatePaymentStatus(sessionID, paymentStatus);
+
+        return payment.getId();
     }
 
 
@@ -163,5 +165,10 @@ public class PaymentService {
     public Optional<Payments> getPaymentByIdempotentKey(String idempotentKey) {
 
         return paymentsRepository.findByIdempotencyKey(idempotentKey);
+    }
+
+    public void save(Payments payments) {
+
+        paymentsRepository.save(payments);
     }
 }
