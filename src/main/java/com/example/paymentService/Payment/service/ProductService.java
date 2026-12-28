@@ -6,6 +6,7 @@ import com.dodopayments.api.models.misc.TaxCategory;
 import com.dodopayments.api.models.products.Price;
 import com.dodopayments.api.models.products.Product;
 import com.dodopayments.api.models.products.ProductCreateParams;
+import com.example.paymentService.AI_Backend_Client.BackendClient;
 import com.example.paymentService.Models.PaymentItems;
 import com.example.paymentService.Models.Payments;
 import com.example.paymentService.Payment.DTO.*;
@@ -36,10 +37,6 @@ public class ProductService {
 
     @Autowired
     private RestClient restclient;
-
-    @Autowired
-    @Qualifier("demoServiceInstance")
-    private ServiceInstance serviceInstance;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -142,7 +139,7 @@ public class ProductService {
 
     private ApiResponse getPrice(String productID, ProductType productType, String flightID) {
 
-        URI flightServerURL = serviceInstance.getUri();
+        URI flightServerURL = BackendClient.getBackendUri();
         StringBuilder stringBuilder = new StringBuilder();
 
         switch (productType) {

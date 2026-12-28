@@ -42,6 +42,9 @@ public class OutboxPublisher {
 
             try {
 
+                System.out.println("Payment event published");
+                System.out.println("Payment event that is published : " + event.toString());
+
                 kafkaProducerService.Publish(
                         objectMapper.writeValueAsString(event),
                         KafkaTopics.fromEventType(event.getEventType()),

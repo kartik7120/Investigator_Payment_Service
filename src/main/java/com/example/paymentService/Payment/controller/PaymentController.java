@@ -6,9 +6,11 @@ import com.dodopayments.api.models.checkoutsessions.CheckoutSessionResponse;
 import com.dodopayments.api.models.checkoutsessions.CheckoutSessionStatus;
 import com.dodopayments.api.models.payments.Payment;
 import com.dodopayments.api.models.webhooks.UnwrapWebhookEvent;
+import com.example.paymentService.AI_Backend_Client.BackendClient;
 import com.example.paymentService.Models.Payments;
 import com.example.paymentService.Payment.DTO.PaymentCheckOutRequest;
 import com.example.paymentService.Payment.DTO.PaymentStatusRequest;
+import com.example.paymentService.Payment.DTO.PaymentsDTO;
 import com.example.paymentService.Payment.DTO.enums.KafkaTopics;
 import com.example.paymentService.Payment.service.DodoClient;
 import com.example.paymentService.Payment.service.KafkaProducerService;
@@ -64,9 +66,11 @@ public class PaymentController {
     @Autowired
     private RestClient restclient;
 
-    @Autowired
-    @Qualifier("demoServiceInstance")
-    private ServiceInstance serviceInstance;
+    @GetMapping("/")
+    public ResponseEntity<String> hello() {
+
+        return ResponseEntity.ok("Hello world");
+    }
 
     @PostMapping("/generateIdempotentKey")
     public ResponseEntity<Map<String, String>> generateIdempotentKey() {
@@ -87,19 +91,25 @@ public class PaymentController {
 
         return ResponseEntity.ok(paymentStatus);
     }
-
     @GetMapping("/getPayment/{idempotentKey}")
-    public ResponseEntity<Payments> getPayment(@PathVariable String idempotentKey) {
+    public ResponseEntity<PaymentsDTO> getPayment(
+            @PathVariable("idempotentKey") String idempotentKey) {
 
-        Payments payment = paymentService.getPaymentByIdempotentKey(idempotentKey).orElse(null);
-
-        if (payment != null) {
-            return ResponseEntity.ok(payment);
-        }
-
-        return ResponseEntity.notFound().build();
+        return paymentService.getPaymentByIdempotentKey(idempotentKey)
+                .map(payment -> ResponseEntity.ok(
+                        new PaymentsDTO(
+                                payment.getId(),
+                                payment.getEmail(),
+                                payment.getPaymentId(),
+                                payment.getAmount(),
+                                payment.getDiscountAmount(),
+                                payment.getPaymentStatus().name(),
+                                payment.getSessionID(),
+                                payment.getIdempotencyKey()
+                        )
+                ))
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
-
     @PostMapping("/checkoutSessionRequest")
     public ResponseEntity<String> createPaymentCheckoutSession(
             @RequestBody PaymentCheckOutRequest paymentInitiateDTO,
@@ -317,10 +327,10 @@ public class PaymentController {
     @GetMapping("/test")
     public String getHelloTesting() {
 
-        System.out.println("Service Instance = " + serviceInstance.getUri());
+        System.out.println("Service Instance = " + BackendClient.getBackendUri());
 
         return restclient.get()
-                .uri(serviceInstance.getUri() + "/hello")
+                .uri(BackendClient.getBackendUri() + "/hello")
                 .retrieve()
                 .body(String.class);
     }

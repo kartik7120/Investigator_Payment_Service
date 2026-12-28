@@ -19,34 +19,26 @@ public class KafkaProducerService {
 
     private final Logger logger = Logger.getLogger(KafkaProducerService.class.getName());
 
-    public boolean Publish(String payload, KafkaTopics topic, String key) {
+    public void Publish(String payload, KafkaTopics topic, String key) {
 
-        ProducerRecord<String, String> record = new ProducerRecord<>(topic.getKafkaTopicName(), key, payload);
+        ProducerRecord<String, String> record =
+                new ProducerRecord<>(topic.getKafkaTopicName(), key, payload);
 
-        Future<RecordMetadata> recordMetaData = kafkaProducer.send(
-                record,
-                (recordMetadata, e) -> {
-                    if (e != null) {
+        kafkaProducer.send(record, (metadata, exception) -> {
 
-//                            Handle the error
+            if (exception != null) {
+                logger.log(Level.SEVERE,
+                        "Error sending record to topic: " + topic.getKafkaTopicName(),
+                        exception);
+                return;
+            }
 
-                        logger.log(Level.SEVERE, "Error sending record to topic: " + recordMetadata.topic(), e);
-                    } else {
-                        logger.info("Successfully sent message to topic: " + record.topic());
-
-                        logger.info("""
-                                
-                                Key: %s,
-                                Value: %s,
-                                Offset: %s,
-                                Timestamp: %s,
-                                Partitioner: %s,
-                                """.formatted(key, payload, recordMetadata.offset(), recordMetadata.timestamp(), recordMetadata.partition()));
-
-                    }
-                }
-        );
-
-        return recordMetaData.isDone();
+            logger.info("Successfully published event: topic=%s, key=%s, offset=%d"
+                    .formatted(
+                            metadata.topic(),
+                            key,
+                            metadata.offset()
+                    ));
+        });
     }
 }

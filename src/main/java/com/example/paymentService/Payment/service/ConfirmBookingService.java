@@ -1,5 +1,6 @@
 package com.example.paymentService.Payment.service;
 
+import com.example.paymentService.AI_Backend_Client.BackendClient;
 import com.example.paymentService.Payment.DTO.BookingConfirmedDTO;
 import com.example.paymentService.Payment.DTO.BookingSuccessEvent;
 import com.example.paymentService.Payment.DTO.enums.KafkaTopics;
@@ -20,15 +21,11 @@ public class ConfirmBookingService {
     private RestClient restclient;
 
     @Autowired
-    @Qualifier("demoServiceInstance")
-    private ServiceInstance serviceInstance;
-
-    @Autowired
     private KafkaProducerService kafkaProducerService;
 
     public String confirmBooking(BookingConfirmedDTO bookingConfirmedDTO, String paymentID) {
 
-        URI flightServerURL = serviceInstance.getUri();
+        URI flightServerURL = BackendClient.getBackendUri();
 
         StringBuilder stringBuilder = new StringBuilder();
 

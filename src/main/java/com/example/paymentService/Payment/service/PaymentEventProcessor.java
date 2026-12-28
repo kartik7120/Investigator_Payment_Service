@@ -7,6 +7,7 @@ import com.example.paymentService.Payment.DTO.*;
 import com.example.paymentService.Payment.DTO.enums.KafkaTopics;
 import com.example.paymentService.Payment.repository.ProcessedEventRepository;
 import com.example.paymentService.Payment.DTO.enums.PaymentStatus;
+import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.transaction.Transactional;
@@ -152,15 +153,34 @@ public class PaymentEventProcessor {
 
 //        Post payment processing
 
-        String idempotentKey = paymentService.getPayment(webhook.getData().getCheckoutSessionId()).getIdempotencyKey();
+        try {
 
-        BookingSuccessEvent bookingSuccessEvent = new BookingSuccessEvent(event.getEventId(), paymentID, idempotentKey);
+            String idempotentKey = paymentService
+                    .getPayment(webhook.getData().getCheckoutSessionId())
+                    .getIdempotencyKey();
 
-        kafkaProducerService.Publish(
-                bookingSuccessEvent.toString(),
-                KafkaTopics.BOOKING_SUCCESS,
-                event.getEventId().toString()
-        );
+            BookingSuccessEvent bookingSuccessEvent =
+                    new BookingSuccessEvent(
+                            event.getEventId(),
+                            paymentID,
+                            idempotentKey
+                    );
+
+            String payload = objectMapper.writeValueAsString(bookingSuccessEvent);
+
+            log.info("Publishing booking event: " + payload);
+
+            kafkaProducerService.Publish(
+                    payload,
+                    KafkaTopics.BOOKING_SUCCESS,
+                    event.getEventId().toString()
+            );
+        } catch (JsonProcessingException e) {
+            this.processPaymentFailed(event);
+
+            System.out.println("Error publishing to the payment");
+        }
+
     }
 
     @Transactional
@@ -182,8 +202,11 @@ public class PaymentEventProcessor {
         PaymentFailedWebhookDTO webhookDTO;
 
         try {
-            webhookDTO = objectMapper.treeToValue(
-                    event.getPayload(),
+
+            System.out.println("webhook dto : " + event);
+
+            webhookDTO = objectMapper.readValue(
+                    event.getPayload().toString(),
                     PaymentFailedWebhookDTO.class
             );
         } catch (JsonProcessingException e) {
