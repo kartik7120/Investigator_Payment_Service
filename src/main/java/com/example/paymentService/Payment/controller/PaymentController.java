@@ -20,12 +20,12 @@ import com.example.paymentService.Payment.DTO.enums.PaymentStatus;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.thoughtworks.xstream.mapper.Mapper;
+
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.cloud.client.ServiceInstance;
+
 import org.springframework.http.HttpHeaders;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -91,6 +91,7 @@ public class PaymentController {
 
         return ResponseEntity.ok(paymentStatus);
     }
+
     @GetMapping("/getPayment/{idempotentKey}")
     public ResponseEntity<PaymentsDTO> getPayment(
             @PathVariable("idempotentKey") String idempotentKey) {
